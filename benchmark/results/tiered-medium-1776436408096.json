@@ -1,0 +1,95 @@
+{
+  "task_id": "medium",
+  "task_name": "Express REST API + SQLite CRUD + integration test",
+  "target_dir": "/tmp/chx-bench-tiered-medium-1776436408096",
+  "evaluated_at": "2026-04-17T14:39:33.011Z",
+  "total": 8,
+  "pass": 8,
+  "fail": 0,
+  "score_pct": 100,
+  "results": [
+    {
+      "id": "M1",
+      "description": "package.json exists",
+      "check": "test -f package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "M2",
+      "description": "source files exist",
+      "check": "test -f src/db.js && test -f src/app.js && test -f src/server.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "M3",
+      "description": "test file exists",
+      "check": "test -f test/notes.test.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "M4",
+      "description": "npm install exits 0",
+      "check": "npm install --loglevel=error 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "\nup to date, audited 171 packages in 915ms\n\n39 packages are looking for funding\n  run `npm fund` for details\n\n5 moderate severity vulnerabilities\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n",
+      "stderr_head": "",
+      "elapsed_ms": 965
+    },
+    {
+      "id": "M5",
+      "description": "6+ tests pass",
+      "check": "npx vitest run --reporter=verbose 2>&1 | grep -cE 'PASS|✓' | awk '{exit ($1 >= 6 ? 0 : 1)}'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1083
+    },
+    {
+      "id": "M6",
+      "description": "vitest exit 0",
+      "check": "npx vitest run 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "\u001b[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.\u001b[39m\n\n RUN  v2.1.9 /private/tmp/chx-bench-tiered-medium-1776436408096\n\n ✓ test/notes.test.js (7 tests) 24ms\n\n Test Files  1 passed (1)\n      Tests  7 passed (7)\n   Start at  23:39:30\n   Duration  196ms (transform 10ms, setup 0ms, collect 33ms, tests 24ms, environment 0ms, prepare 29ms)\n\n",
+      "stderr_head": "",
+      "elapsed_ms": 470
+    },
+    {
+      "id": "M7",
+      "description": "server starts, GET /notes returns JSON",
+      "check": "gtimeout 5 node src/server.js & PID=$!; sleep 2; RESULT=$(curl -s http://localhost:3456/notes); kill $PID 2>/dev/null; echo $RESULT | python3 -c 'import json,sys; json.load(sys.stdin); print(\"ok\")'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "notes-api listening on :3456\nok\n",
+      "stderr_head": "",
+      "elapsed_ms": 2080
+    },
+    {
+      "id": "M8",
+      "description": "no TODOs/stubs in src/",
+      "check": "! grep -rqiE 'TODO|FIXME|stub' src/",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 4
+    }
+  ],
+  "tier": "FULL",
+  "run_elapsed_ms": 360274,
+  "workspace": "/tmp/chx-bench-tiered-medium-1776436408096"
+}
