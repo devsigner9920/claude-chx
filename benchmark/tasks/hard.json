@@ -8,7 +8,7 @@
     { "id": "H3", "check": "pnpm install 2>&1; test $? -eq 0", "description": "pnpm install exits 0" },
     { "id": "H4", "check": "pnpm -r build 2>&1; test $? -eq 0", "description": "pnpm -r build exits 0" },
     { "id": "H5", "check": "pnpm -r test 2>&1; test $? -eq 0", "description": "pnpm -r test exits 0" },
-    { "id": "H6", "check": "pnpm -r test 2>&1 | grep -coE 'passed|✓|PASS' | awk '{s+=$1} END{exit (s >= 10 ? 0 : 1)}'", "description": "10+ total tests pass" },
+    { "id": "H6", "check": "pnpm -r test 2>&1 | grep -oE 'Tests[[:space:]]+[0-9]+ passed' | grep -oE '[0-9]+' | awk '{s+=$1} END{exit (s >= 10 ? 0 : 1)}'", "description": "10+ total tests pass" },
     { "id": "H7", "check": "test -f packages/cli/dist/cli.js || test -f packages/cli/dist/index.js", "description": "cli build output exists" },
     { "id": "H8", "check": "echo '{\"ok\":true}' > /tmp/bench-test.json && node packages/cli/dist/cli.js /tmp/bench-test.json 2>&1; test $? -eq 0", "description": "cli runs successfully on valid JSON" },
     { "id": "H9", "check": "grep -rq 'workspace:\\*\\|workspace:^' packages/*/package.json", "description": "workspace:* protocol used" },

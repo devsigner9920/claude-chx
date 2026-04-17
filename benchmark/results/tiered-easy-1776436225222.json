@@ -1,0 +1,85 @@
+{
+  "task_id": "easy",
+  "task_name": "Python CLI Calculator + pytest",
+  "target_dir": "/tmp/chx-bench-tiered-easy-1776436225222",
+  "evaluated_at": "2026-04-17T14:33:02.958Z",
+  "total": 7,
+  "pass": 5,
+  "fail": 2,
+  "score_pct": 71,
+  "results": [
+    {
+      "id": "E1",
+      "description": "calc.py exists",
+      "check": "test -f calc.py",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "E2",
+      "description": "test_calc.py exists",
+      "check": "test -f test_calc.py",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "E3",
+      "description": "calc.py 3 + 4 = 7",
+      "check": "python3 calc.py 3 + 4 | grep -q 7",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 16
+    },
+    {
+      "id": "E4",
+      "description": "calc.py 10 / 2 = 5",
+      "check": "python3 calc.py 10 / 2 | grep -q 5",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 17
+    },
+    {
+      "id": "E5",
+      "description": "pytest 5+ passed",
+      "check": "python3 -m pytest test_calc.py -q 2>&1 | grep -qE '[5-9][0-9]* passed|[5-9] passed'",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 17
+    },
+    {
+      "id": "E6",
+      "description": "pytest exit 0",
+      "check": "python3 -m pytest test_calc.py -q; test $? -eq 0",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "/opt/homebrew/opt/python@3.13/bin/python3.13: No module named pytest\n",
+      "elapsed_ms": 17
+    },
+    {
+      "id": "E7",
+      "description": "no TODOs/stubs in calc.py",
+      "check": "! grep -qiE 'TODO|FIXME|pass$|stub' calc.py",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    }
+  ],
+  "tier": "MEDIUM",
+  "run_elapsed_ms": 157628,
+  "workspace": "/tmp/chx-bench-tiered-easy-1776436225222"
+}

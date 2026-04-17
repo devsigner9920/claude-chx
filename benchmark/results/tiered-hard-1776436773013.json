@@ -1,0 +1,115 @@
+{
+  "task_id": "hard",
+  "task_name": "Monorepo scaffold: 3 packages + cross-package tests",
+  "target_dir": "/tmp/chx-bench-tiered-hard-1776436773013",
+  "evaluated_at": "2026-04-17T14:48:41.706Z",
+  "total": 10,
+  "pass": 9,
+  "fail": 1,
+  "score_pct": 90,
+  "results": [
+    {
+      "id": "H1",
+      "description": "workspace root exists",
+      "check": "test -f pnpm-workspace.yaml && test -f package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "H2",
+      "description": "3 packages exist",
+      "check": "test -d packages/core && test -d packages/logger && test -d packages/cli",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "H3",
+      "description": "pnpm install exits 0",
+      "check": "pnpm install 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: all 4 workspace projects\nLockfile is up to date, resolution step is skipped\nAlready up to date\n\n╭ Warning ─────────────────────────────────────────────────────────────────────╮\n│                                                                              │\n│   Ignored build scripts: esbuild@0.21.5.                                     │\n│   Run \"pnpm approve-builds\" to pick which dependencies should be allowed     │\n│   to run scripts.                                                      ",
+      "stderr_head": "",
+      "elapsed_ms": 218
+    },
+    {
+      "id": "H4",
+      "description": "pnpm -r build exits 0",
+      "check": "pnpm -r build 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: 3 of 4 workspace projects\npackages/core build$ tsc -p tsconfig.json\npackages/core build: Done\npackages/logger build$ tsc -p tsconfig.json\npackages/logger build: Done\npackages/cli build$ tsc -p tsconfig.json && node scripts/mark-executable.js\npackages/cli build: Done\n",
+      "stderr_head": "",
+      "elapsed_ms": 1871
+    },
+    {
+      "id": "H5",
+      "description": "pnpm -r test exits 0",
+      "check": "pnpm -r test 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: 3 of 4 workspace projects\npackages/core test$ vitest run\npackages/core test: \u001b[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.\u001b[39m\npackages/core test:  RUN  v1.6.1 /private/tmp/chx-bench-tiered-hard-1776436773013/packages/core\npackages/core test:  ✓ src/index.test.ts  (9 tests) 4ms\npackages/core test:  Test Files  1 passed (1)\npackages/core test:       Tests  9 passed (9)\npackages/core test:",
+      "stderr_head": "",
+      "elapsed_ms": 2572
+    },
+    {
+      "id": "H6",
+      "description": "10+ total tests pass",
+      "check": "pnpm -r test 2>&1 | grep -coE 'passed|✓|PASS' | awk '{s+=$1} END{exit (s >= 10 ? 0 : 1)}'",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1552
+    },
+    {
+      "id": "H7",
+      "description": "cli build output exists",
+      "check": "test -f packages/cli/dist/cli.js || test -f packages/cli/dist/index.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "H8",
+      "description": "cli runs successfully on valid JSON",
+      "check": "echo '{\"ok\":true}' > /tmp/bench-test.json && node packages/cli/dist/cli.js /tmp/bench-test.json 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "[cli] info: parsed /tmp/bench-test.json: object(keys=1: ok)\n",
+      "stderr_head": "",
+      "elapsed_ms": 23
+    },
+    {
+      "id": "H9",
+      "description": "workspace:* protocol used",
+      "check": "grep -rq 'workspace:\\*\\|workspace:^' packages/*/package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    },
+    {
+      "id": "H10",
+      "description": "no TODOs/stubs",
+      "check": "! grep -rqiE 'TODO|FIXME|stub' packages/*/src/",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    }
+  ],
+  "tier": "FULL",
+  "run_elapsed_ms": 542412,
+  "workspace": "/tmp/chx-bench-tiered-hard-1776436773013"
+}

@@ -1,0 +1,165 @@
+{
+  "task_id": "very-hard",
+  "task_name": "Full-stack task manager: Express API + SQLite + HTML frontend + auth + 15 tests",
+  "target_dir": "/tmp/chx-bench-tiered-very-hard-1776437321708",
+  "evaluated_at": "2026-04-17T14:59:57.445Z",
+  "total": 15,
+  "pass": 15,
+  "fail": 0,
+  "score_pct": 100,
+  "results": [
+    {
+      "id": "VH1",
+      "description": "package.json exists",
+      "check": "test -f package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "VH2",
+      "description": "server source files exist",
+      "check": "test -f src/server/db.js && test -f src/server/auth.js && test -f src/server/app.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "VH3",
+      "description": "route files exist",
+      "check": "test -f src/server/routes/auth.js && test -f src/server/routes/tasks.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "VH4",
+      "description": "frontend HTML exists",
+      "check": "test -f src/client/index.html",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "VH5",
+      "description": "all 3 test files exist",
+      "check": "test -f test/auth.test.js && test -f test/tasks.test.js && test -f test/integration.test.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "VH6",
+      "description": "npm install exits 0",
+      "check": "npm install --loglevel=error 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "\nup to date, audited 187 packages in 3s\n\n40 packages are looking for funding\n  run `npm fund` for details\n\n5 moderate severity vulnerabilities\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n",
+      "stderr_head": "",
+      "elapsed_ms": 2665
+    },
+    {
+      "id": "VH7",
+      "description": "vitest exits 0",
+      "check": "npx vitest run 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "\n RUN  v2.1.9 /private/tmp/chx-bench-tiered-very-hard-1776437321708\n\n ✓ test/integration.test.js (2 tests) 198ms\n ✓ test/auth.test.js (7 tests) 357ms\n ✓ test/tasks.test.js (9 tests) 575ms\n\n Test Files  3 passed (3)\n      Tests  18 passed (18)\n   Start at  23:59:44\n   Duration  811ms (transform 30ms, setup 0ms, collect 229ms, tests 1.13s, environment 0ms, prepare 116ms)\n\n",
+      "stderr_head": "",
+      "elapsed_ms": 1079
+    },
+    {
+      "id": "VH8",
+      "description": "15+ tests pass",
+      "check": "npx vitest run --reporter=verbose 2>&1 | grep -cE '✓|PASS|passed' | awk '{exit ($1 >= 15 ? 0 : 1)}'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1076
+    },
+    {
+      "id": "VH9",
+      "description": "register returns 201",
+      "check": "gtimeout 8 node src/server/index.js & PID=$!; sleep 2; R=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3456/api/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"benchuser\",\"password\":\"bench123\"}'); kill $PID 2>/dev/null; test \"$R\" = '201'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Task manager listening on port 3456\n",
+      "stderr_head": "",
+      "elapsed_ms": 2111
+    },
+    {
+      "id": "VH10",
+      "description": "login returns token",
+      "check": "gtimeout 8 node src/server/index.js & PID=$!; sleep 2; curl -s -X POST http://localhost:3456/api/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"logintest\",\"password\":\"pass123\"}' >/dev/null; TOKEN=$(curl -s -X POST http://localhost:3456/api/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"logintest\",\"password\":\"pass123\"}' | python3 -c 'import json,sys; print(json.load(sys.stdin).get(\"token\",\"\"))'); kill $PID 2>/dev/null; test -n \"$TOKEN\"",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Task manager listening on port 3456\n",
+      "stderr_head": "",
+      "elapsed_ms": 2171
+    },
+    {
+      "id": "VH11",
+      "description": "create task with auth returns 201",
+      "check": "gtimeout 8 node src/server/index.js & PID=$!; sleep 2; curl -s -X POST http://localhost:3456/api/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"taskuser\",\"password\":\"pass123\"}' >/dev/null; TOKEN=$(curl -s -X POST http://localhost:3456/api/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"taskuser\",\"password\":\"pass123\"}' | python3 -c 'import json,sys; print(json.load(sys.stdin).get(\"token\",\"\"))'); R=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3456/api/tasks -H \"Content-Type: application/json\" -H \"Authorization: Bearer $TOKEN\" -d '{\"title\":\"bench task\"}'); kill $PID 2>/dev/null; test \"$R\" = '201'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Task manager listening on port 3456\n",
+      "stderr_head": "",
+      "elapsed_ms": 2178
+    },
+    {
+      "id": "VH12",
+      "description": "GET /api/tasks returns array with task",
+      "check": "gtimeout 8 node src/server/index.js & PID=$!; sleep 2; curl -s -X POST http://localhost:3456/api/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"listuser\",\"password\":\"pass123\"}' >/dev/null; TOKEN=$(curl -s -X POST http://localhost:3456/api/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"listuser\",\"password\":\"pass123\"}' | python3 -c 'import json,sys; print(json.load(sys.stdin).get(\"token\",\"\"))'); curl -s -X POST http://localhost:3456/api/tasks -H 'Content-Type: application/json' -H \"Authorization: Bearer $TOKEN\" -d '{\"title\":\"list test\"}' >/dev/null; BODY=$(curl -s http://localhost:3456/api/tasks -H \"Authorization: Bearer $TOKEN\"); kill $PID 2>/dev/null; echo \"$BODY\" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d,list) and len(d)>=1'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Task manager listening on port 3456\n",
+      "stderr_head": "",
+      "elapsed_ms": 2194
+    },
+    {
+      "id": "VH13",
+      "description": "GET / serves HTML frontend",
+      "check": "gtimeout 5 node src/server/index.js & PID=$!; sleep 2; BODY=$(curl -s http://localhost:3456/); kill $PID 2>/dev/null; echo \"$BODY\" | grep -q '<html'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Task manager listening on port 3456\n",
+      "stderr_head": "",
+      "elapsed_ms": 2036
+    },
+    {
+      "id": "VH14",
+      "description": "frontend uses fetch()",
+      "check": "grep -q 'fetch' src/client/index.html",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 4
+    },
+    {
+      "id": "VH15",
+      "description": "no TODO/FIXME comments or stub functions in src/",
+      "check": "! grep -rqnE '//\\s*(TODO|FIXME|HACK)|^\\s*#\\s*(TODO|FIXME)|function\\s+\\w*stub|pass\\s*$' src/",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 5
+    }
+  ],
+  "tier": "FULL",
+  "run_elapsed_ms": 660179,
+  "workspace": "/tmp/chx-bench-tiered-very-hard-1776437321708"
+}

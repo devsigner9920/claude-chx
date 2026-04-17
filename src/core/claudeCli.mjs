@@ -69,6 +69,8 @@ export function kickoffArgs({
   extraAllowedTools = [],
   settingSources = 'user,project,local',
   addDirs = [],
+  model = null,
+  effort = null,
   extra = [],
 }) {
   const args = ['-p', prompt];
@@ -79,6 +81,8 @@ export function kickoffArgs({
   if (includeHookEvents && outputFormat === 'stream-json') args.push('--include-hook-events');
   if (extraAllowedTools.length) args.push('--allowed-tools', extraAllowedTools.join(' '));
   if (settingSources) args.push('--setting-sources', settingSources);
+  if (model) args.push('--model', model);
+  if (effort) args.push('--effort', effort);
   for (const d of addDirs) args.push('--add-dir', d);
   args.push(...extra);
   return args;

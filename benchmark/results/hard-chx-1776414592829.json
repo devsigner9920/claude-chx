@@ -1,0 +1,117 @@
+{
+  "task_id": "hard",
+  "task_name": "Monorepo scaffold: 3 packages + cross-package tests",
+  "target_dir": "/tmp/chx-bench-hard-chx-1776414592829",
+  "evaluated_at": "2026-04-17T08:39:12.842Z",
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "score_pct": 100,
+  "results": [
+    {
+      "id": "H1",
+      "description": "workspace root exists",
+      "check": "test -f pnpm-workspace.yaml && test -f package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "H2",
+      "description": "3 packages exist",
+      "check": "test -d packages/core && test -d packages/logger && test -d packages/cli",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "H3",
+      "description": "pnpm install exits 0",
+      "check": "pnpm install 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: all 4 workspace projects\nLockfile is up to date, resolution step is skipped\nAlready up to date\n\nDone in 298ms using pnpm v10.26.2\n",
+      "stderr_head": "",
+      "elapsed_ms": 323
+    },
+    {
+      "id": "H4",
+      "description": "pnpm -r build exits 0",
+      "check": "pnpm -r build 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: 3 of 4 workspace projects\npackages/core build$ tsc -p tsconfig.json\npackages/core build: Done\npackages/logger build$ tsc -p tsconfig.json\npackages/logger build: Done\npackages/cli build$ tsup\npackages/cli build: CLI Building entry: src/cli.ts\npackages/cli build: CLI Using tsconfig: tsconfig.json\npackages/cli build: CLI tsup v8.5.1\npackages/cli build: CLI Using tsup config: /private/tmp/chx-bench-hard-chx-1776414592829/packages/cli/tsup.config.ts\npackages/cli build: CLI Target: node20\npacka",
+      "stderr_head": "",
+      "elapsed_ms": 1342
+    },
+    {
+      "id": "H5",
+      "description": "pnpm -r test exits 0",
+      "check": "pnpm -r test 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: 3 of 4 workspace projects\npackages/core test$ vitest run\npackages/core test:  RUN  v2.1.9 /private/tmp/chx-bench-hard-chx-1776414592829/packages/core\npackages/core test:  ✓ test/result.test.ts (2 tests) 1ms\npackages/core test:  ✓ test/id.test.ts (2 tests) 3ms\npackages/core test:  ✓ test/parse.test.ts (2 tests) 2ms\npackages/core test:  Test Files  3 passed (3)\npackages/core test:       Tests  6 passed (6)\npackages/core test:    Start at  17:39:10\npackages/core test:    Duration  186ms (tra",
+      "stderr_head": "",
+      "elapsed_ms": 1766
+    },
+    {
+      "id": "H6",
+      "description": "10+ total tests pass",
+      "check": "pnpm -r test 2>&1 | grep -coE 'passed|✓|PASS' | awk '{s+=$1} END{exit (s >= 10 ? 0 : 1)}'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1498
+    },
+    {
+      "id": "H7",
+      "description": "cli build output exists",
+      "check": "test -f packages/cli/dist/cli.js || test -f packages/cli/dist/index.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "H8",
+      "description": "cli runs successfully on valid JSON",
+      "check": "echo '{\"ok\":true}' > /tmp/bench-test.json && node packages/cli/dist/cli.js /tmp/bench-test.json 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "[mono-cli] info: parsed: {\"ok\":true}\n",
+      "stderr_head": "",
+      "elapsed_ms": 26
+    },
+    {
+      "id": "H9",
+      "description": "workspace:* protocol used",
+      "check": "grep -rq 'workspace:\\*\\|workspace:^' packages/*/package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    },
+    {
+      "id": "H10",
+      "description": "no TODOs/stubs",
+      "check": "! grep -rqiE 'TODO|FIXME|stub' packages/*/src/",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    }
+  ],
+  "mode": "chx",
+  "run_exit_code": 0,
+  "run_elapsed_ms": 554998,
+  "workspace": "/tmp/chx-bench-hard-chx-1776414592829",
+  "stdout_tail": "## 완료 보고 — 10/10 PASS\n\n**루트 task (`task_at3dCwJN`) 성공적으로 완료.**\n\n### 실행 요약\n- **1회 implementer 디스패치** — pnpm v10.26.2 모노레포 전체(root 설정 + 3 패키지) 스캐폴딩 및 구현\n- **1회 verifier 디스패치** — 10개 success criteria를 실제 shell 명령으로 독립 검증, 추가로 17개 assertion 스크립트 수행\n- **fix cycle 0회** (최대 2회 허용 범위 내)\n\n### 검증된 최종 상태\n| 지표 | 값 |\n|------|----|\n| `pnpm install` | exit 0 |\n| `pnpm -r build` | exit 0, dist 3개 파일 모두 존재 |\n| `pnpm -r test` | exit 0, **총 13개 테스트** (core=6, logger=3, cli=4) |\n| CLI valid JSON | exit 0, stdout에 `parsed:` |\n| CLI invalid JSON | exit 1, stderr에 `parse error` |\n| CLI no argv | exit 1 |\n| TODO/stub grep | 매치 0 |\n| `workspace:*` 프로토콜 | 내부 의존성 전체 적용 |\n| `pnpm-workspace.yaml` | `packages/*` 포함 |\n| 크로스-패키지 import | 빌드 + 런타임 둘 다 확인 |\n\n### 주요 산출물\n- 워크스페이스 루트: `/private/tmp/chx-bench-hard-chx-1776414592829/`\n- 3개 패키지: `packages/{core,logger,cli}`\n- 검증 리포트: `.claude-harness/state/artifacts/task_at3dCwJN/verification.json`\n- 세션 요약: `.claude-harness/state/session-summary.md`\n\n### 아키텍처 선택\n- **core / logger** → `tsc` 빌드 (strict ESM, NodeNext, ES2022, declaration)\n- **cli** → `tsup` 빌드 (shebang 보존 + `chmod +x` 자동 + 단일 파일 번들)\n- `Result<T,E>` discriminated union, `createId`는 `node:crypto` 기반 URL-safe 21자, `parseJson`은 절대 throw하지 않음, `createLogger`는 stream 주입형(테스트 친화적)\n"
+}
