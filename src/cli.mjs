@@ -9,6 +9,8 @@ import { statusCommand } from './commands/status.mjs';
 import { doctorCommand } from './commands/doctor.mjs';
 import { exportCodexCommand } from './commands/exportCodex.mjs';
 import { resumeCommand } from './commands/resume.mjs';
+import { modelSyncCommand } from './commands/modelSync.mjs';
+import { runAgentCommand } from './commands/runAgent.mjs';
 
 export async function run(argv) {
   const program = new Command();
@@ -101,6 +103,29 @@ export async function run(argv) {
     .option('--repo <path>', 'repo path', process.cwd())
     .action(async (opts) => {
       await exportCodexCommand(opts);
+    });
+
+  program
+    .command('model-sync')
+    .description('Fetch latest model specs from provider docs and update the local registry')
+    .option('--builtin', 'use the built-in bundled registry instead of fetching live')
+    .action(async (opts) => {
+      await modelSyncCommand({ useBuiltin: opts.builtin });
+    });
+
+  program
+    .command('run-agent <agent> <prompt>')
+    .description('Run a single agent with auto-selected model from the registry')
+    .option('--model <model>', 'override model selection')
+    .option('--complexity <level>', 'low or high', 'high')
+    .option('--strategy <strategy>', 'quality, balanced, or budget', 'balanced')
+    .option('--providers <list>', 'comma-separated providers', 'anthropic')
+    .option('--repo <path>', 'repo path', process.cwd())
+    .option('--json', 'emit JSON output')
+    .option('--dry-run', 'show selection without executing')
+    .action(async (agent, prompt, opts) => {
+      const providers = opts.providers.split(',').map((s) => s.trim());
+      await runAgentCommand({ agent, prompt, ...opts, providers });
     });
 
   program.showHelpAfterError();
