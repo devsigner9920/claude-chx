@@ -4,7 +4,7 @@ import chalk from 'chalk';
 import { execa } from 'execa';
 import { repoPaths } from '../core/paths.mjs';
 import { resolveClaudeBin } from '../core/claudeCli.mjs';
-import { routeAgent, loadRegistry } from '../core/modelRouter.mjs';
+import { routeAgent, loadRegistry, modelIdToCliFlag, routingSummary } from '../core/modelRouter.mjs';
 import { appendActivity } from '../core/activity.mjs';
 
 export async function runAgentCommand({
@@ -29,32 +29,13 @@ export async function runAgentCommand({
   let routeReason = 'manual override';
 
   if (!selectedModel) {
-    // Auto-route based on registry
+    // Auto-route based on registry (anthropic only for v0.3)
     const reg = await loadRegistry();
     if (reg) {
-      const pick = await routeAgent(agent, { complexity, strategy, providers });
+      const pick = await routeAgent(agent, { complexity, strategy });
       if (pick) {
-        // For claude CLI, we can only use anthropic models
-        if (pick.provider === 'anthropic') {
-          // Map model_id to CLI alias
-          if (pick.model_id.includes('opus-4-7')) selectedModel = 'opus';
-          else if (pick.model_id.includes('opus-4-6')) selectedModel = 'opus';
-          else if (pick.model_id.includes('sonnet')) selectedModel = 'sonnet';
-          else if (pick.model_id.includes('haiku')) selectedModel = 'haiku';
-          else selectedModel = pick.model_id;
-        } else {
-          // Non-anthropic model selected — for now fall back to best anthropic
-          const anthropicPick = await routeAgent(agent, { complexity, strategy, providers: ['anthropic'] });
-          if (anthropicPick) {
-            if (anthropicPick.model_id.includes('opus')) selectedModel = 'opus';
-            else if (anthropicPick.model_id.includes('sonnet')) selectedModel = 'sonnet';
-            else if (anthropicPick.model_id.includes('haiku')) selectedModel = 'haiku';
-            routeReason = `best-anthropic fallback (preferred: ${pick.display_name} from ${pick.provider}) — ${anthropicPick.reason}`;
-          }
-        }
-        if (!routeReason.startsWith('best-anthropic')) {
-          routeReason = pick.reason;
-        }
+        selectedModel = modelIdToCliFlag(pick.model_id);
+        routeReason = routingSummary(pick);
       }
     }
 

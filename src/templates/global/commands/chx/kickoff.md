@@ -27,7 +27,11 @@ You are about to drive a claude-harness orchestration **from inside this interac
 
 4. **You are now the orchestrator for this root task.** Follow the rules in `~/.claude/agents/orchestrator.md`:
    - Decompose via `TaskCreate` / `TaskUpdate` so the hook mirror keeps `task-graph.json` current.
-   - Delegate non-trivial work to subagents via the `Task` tool: `researcher`, `web-crawler`, `implementer`, `verifier`, `next-task-architect`.
+   - **Dispatch subagents via `chx run-agent` (Bash tool), NOT the Task tool.** This enforces optimal model selection from the live registry. Example:
+     ```bash
+     chx run-agent implementer "Create src/index.ts with..." --complexity high --strategy quality --json
+     ```
+     The model (opus 4.7 vs sonnet 4.6 vs haiku 4.5) is auto-selected per registry benchmarks. Parse the JSON `output` field for the agent's response.
    - Never fabricate data. Never call `AskUserQuestion` inside a subagent (you're in the top-level session, so prompting the user is fine here).
    - Before declaring success, dispatch `verifier` with the brief's `success_criteria` and only accept pass/fail from actual command execution.
    - On completion: `TaskUpdate` the root task to `completed`, Read `.claude-harness/state/session-summary.md` first, then `Write` a short recap, then stop.

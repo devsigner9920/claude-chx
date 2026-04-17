@@ -154,19 +154,46 @@ export function agentToTaskType(agentName) {
 }
 
 /**
- * Auto-select model for a chx agent + complexity.
+ * Convert a registry model_id to the correct `claude --model` CLI value.
+ * Uses full model IDs for version precision (not aliases like "opus" which
+ * shift over time). Falls back to alias if the ID isn't recognized.
  */
-export async function routeAgent(agentName, { complexity = 'high', strategy = 'balanced', providers } = {}) {
+export function modelIdToCliFlag(modelId) {
+  // Full Claude model IDs are passed directly — the CLI accepts them.
+  if (modelId.startsWith('claude-')) return modelId;
+  // Alias fallback
+  if (modelId.includes('opus')) return 'opus';
+  if (modelId.includes('sonnet')) return 'sonnet';
+  if (modelId.includes('haiku')) return 'haiku';
+  return modelId;
+}
+
+/**
+ * Get a human-readable summary of why a model was selected.
+ */
+export function routingSummary(pick) {
+  if (!pick) return 'no model selected';
+  const version = pick.model_id.match(/(\d[\d.-]+)/)?.[1] || '';
+  return `${pick.display_name} (v${version}) — score=${pick.score}, $${pick.cost_blended.toFixed(2)}/Mtok`;
+}
+
+/**
+ * Auto-select model for a chx agent + complexity.
+ * Always scoped to anthropic (multi-provider excluded from v0.3).
+ */
+export async function routeAgent(agentName, { complexity = 'high', strategy = 'balanced' } = {}) {
   const taskType = agentToTaskType(agentName);
   // Verifier always uses quality strategy (accuracy matters most)
   const effectiveStrategy = agentName === 'verifier' ? 'quality' : strategy;
   // Web-crawler always uses budget strategy
   const finalStrategy = agentName === 'web-crawler' ? 'budget' : effectiveStrategy;
+  // Researcher uses budget for low complexity, balanced otherwise
+  const researcherStrategy = agentName === 'researcher' && complexity === 'low' ? 'budget' : finalStrategy;
 
   return selectModel({
     taskType,
     complexity,
-    strategy: finalStrategy,
-    providers,
+    strategy: agentName === 'researcher' ? researcherStrategy : finalStrategy,
+    providers: ['anthropic'], // v0.3: anthropic only
   });
 }

@@ -91,22 +91,59 @@ WHILE root.status != "completed":
   │     If you need to pass more context, write it to an artifact file
   │     and tell the subagent to `Read` that file. This saves 20-40% tokens.
   │
-  ├─ 4b. SELECT EFFORT — Adaptive Reasoning (Ares/RouteLLM strategy)
+  ├─ 4b. SELECT EFFORT — classify complexity for model routing
   │     Before dispatching, classify the subtask complexity:
   │     • LOW  (file reads, greps, single-function edits, mkdir, config tweaks)
-  │       → spawn with `model: "sonnet"` in the Task tool description
   │     • HIGH (architecture decisions, cross-package impl, complex debugging)
-  │       → spawn with default model (opus) or explicitly `model: "opus"`
-  │     • VERIFICATION — always HIGH effort (verifier accuracy dominates quality)
-  │     Rule: if unsure, default to HIGH. Under-effort is worse than over-effort.
+  │     • VERIFICATION — always HIGH (verifier accuracy dominates overall quality)
+  │     Rule: if unsure, default HIGH. Under-effort is worse than over-effort.
   │
-  ├─ 5. DISPATCH — TaskCreate + Task tool (spawn subagent)
-  │     • **Parallel dispatch** (LLMCompiler/AdaptOrch strategy):
-  │       Dispatch up to 3 INDEPENDENT subagents simultaneously.
-  │       Use multiple Task tool calls in the SAME message.
-  │       Independent = no shared file writes, no coupled_with links.
-  │     • NEVER parallelize coupled units or units writing to the same files.
-  │     • Log the dispatch to activity via TaskUpdate notes
+  ├─ 5. DISPATCH — via `chx run-agent` (model-routed execution)
+  │
+  │     **Use `chx run-agent` via the Bash tool, NOT the Task tool.**
+  │     This ensures each subagent runs with the optimal model version selected
+  │     from the live registry (benchmarks + pricing data from provider docs).
+  │
+  │     Command pattern:
+  │     ```bash
+  │     chx run-agent <agent-name> "<prompt>" \
+  │       --complexity <low|high> \
+  │       --strategy <quality|balanced|budget> \
+  │       --json
+  │     ```
+  │
+  │     Examples:
+  │     ```bash
+  │     # Researcher — budget for simple lookups, balanced for deep research
+  │     chx run-agent researcher "Find the official SwiftUI lifecycle docs" --complexity low --strategy budget --json
+  │
+  │     # Implementer — always quality for code
+  │     chx run-agent implementer "Create packages/core/src/result.ts with Result<T> type" --complexity high --strategy quality --json
+  │
+  │     # Verifier — always quality (accuracy is everything)
+  │     chx run-agent verifier '{"brief_path":"...","task_id":"..."}' --strategy quality --json
+  │     ```
+  │
+  │     The `--json` flag returns structured output:
+  │     ```json
+  │     {"agent":"researcher","model":"claude-opus-4-7","route_reason":"...","exit_code":0,"output":"..."}
+  │     ```
+  │     Parse `output` for the subagent's actual response.
+  │
+  │     **Model selection is automatic**: `chx run-agent` reads
+  │     `~/.claude-harness/models/registry.json` and picks the best model version
+  │     (e.g., opus 4.7 over 4.6 if benchmarks are higher) for the given
+  │     agent type + complexity + strategy. No manual model specification needed.
+  │
+  │     **Parallel dispatch**: you CAN issue multiple Bash calls in the same
+  │     message to dispatch up to 3 INDEPENDENT agents simultaneously.
+  │     Independent = no shared file writes, no coupled_with links.
+  │     NEVER parallelize coupled units or units writing to the same files.
+  │
+  │     **Fallback**: if `chx run-agent` fails (e.g., registry missing),
+  │     fall back to the Task tool with default model. Note this in the task log.
+  │
+  │     Log each dispatch to the task graph via TaskUpdate notes.
   │
   └─ 6. MONITOR — brief self-check (one line to user)
         `chx status --json`, compare with previous snapshot, report delta
