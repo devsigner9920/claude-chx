@@ -13,12 +13,16 @@ import { modelSyncCommand } from './commands/modelSync.mjs';
 import { runAgentCommand } from './commands/runAgent.mjs';
 
 export async function run(argv) {
+  const { packageRoot } = await import('./core/paths.mjs');
+  const { default: fs } = await import('fs-extra');
+  const pkg = await fs.readJson(packageRoot + '/package.json');
+
   const program = new Command();
   program
     .name('claude-harness')
     .alias('chx')
     .description('Repo-installable orchestration harness for Claude Code')
-    .version('0.2.0');
+    .version(pkg.version);
 
   program
     .command('init [path]')
