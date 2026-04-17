@@ -1,0 +1,97 @@
+{
+  "task_id": "medium",
+  "task_name": "Express REST API + SQLite CRUD + integration test",
+  "target_dir": "/tmp/chx-bench-medium-vanilla-1776410497005",
+  "evaluated_at": "2026-04-17T07:23:37.096Z",
+  "total": 8,
+  "pass": 7,
+  "fail": 1,
+  "score_pct": 88,
+  "results": [
+    {
+      "id": "M1",
+      "description": "package.json exists",
+      "check": "test -f package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "M2",
+      "description": "source files exist",
+      "check": "test -f src/db.js && test -f src/app.js && test -f src/server.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "M3",
+      "description": "test file exists",
+      "check": "test -f test/notes.test.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "M4",
+      "description": "npm install exits 0",
+      "check": "npm install --loglevel=error 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "\nadded 1 package, and audited 151 packages in 410ms\n\n35 packages are looking for funding\n  run `npm fund` for details\n\n5 moderate severity vulnerabilities\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n",
+      "stderr_head": "",
+      "elapsed_ms": 465
+    },
+    {
+      "id": "M5",
+      "description": "6+ tests pass",
+      "check": "npx vitest run --reporter=verbose 2>&1 | grep -cE 'PASS|✓' | awk '{exit ($1 >= 6 ? 0 : 1)}'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 800
+    },
+    {
+      "id": "M6",
+      "description": "vitest exit 0",
+      "check": "npx vitest run 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "\n RUN  v2.1.9 /private/tmp/chx-bench-medium-vanilla-1776410497005\n\n ✓ test/notes.test.js (7 tests) 31ms\n\n Test Files  1 passed (1)\n      Tests  7 passed (7)\n   Start at  16:23:34\n   Duration  209ms (transform 12ms, setup 0ms, collect 30ms, tests 31ms, environment 0ms, prepare 24ms)\n\n",
+      "stderr_head": "",
+      "elapsed_ms": 470
+    },
+    {
+      "id": "M7",
+      "description": "server starts, GET /notes returns JSON",
+      "check": "timeout 5 node src/server.js & PID=$!; sleep 2; RESULT=$(curl -s http://localhost:3456/notes); kill $PID 2>/dev/null; echo $RESULT | python3 -c 'import json,sys; json.load(sys.stdin); print(\"ok\")'",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "/bin/bash: timeout: command not found\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import json,sys; json.load(sys.stdin); print(\"ok\")\n                     ~~~~~~~~~^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.9_1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/__init__.py\", line 293, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n        parse_constant=",
+      "elapsed_ms": 2059
+    },
+    {
+      "id": "M8",
+      "description": "no TODOs/stubs in src/",
+      "check": "! grep -rqiE 'TODO|FIXME|stub' src/",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 4
+    }
+  ],
+  "mode": "vanilla",
+  "run_exit_code": 0,
+  "run_elapsed_ms": 116242,
+  "workspace": "/tmp/chx-bench-medium-vanilla-1776410497005",
+  "stdout_tail": "모든 요구사항 완료.\n\n**결과 요약**\n- `package.json`: express, better-sqlite3 (deps), vitest (devDep) — `npm install` exit 0\n- `src/db.js`: `createDb(filename?)` — 파일/`:memory:` 모두 지원, `notes` 테이블 스키마 정확히 일치\n- `src/app.js`: `createApp(db?)`로 Express app export, GET/POST/GET:id(404)/DELETE:id(204/404) 라우트\n- `src/server.js`: `PORT || 3456`로 리슨\n- `test/notes.test.js`: vitest 통합 테스트 7개 (in-memory DB) 모두 통과\n- `curl http://localhost:3456/notes` → JSON 배열 반환 확인 (`[]` → POST 후 `[{...}]`)\n"
+}

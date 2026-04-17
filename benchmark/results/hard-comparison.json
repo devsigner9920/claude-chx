@@ -1,0 +1,67 @@
+{
+  "task_id": "hard",
+  "task_name": "Monorepo scaffold: 3 packages + cross-package tests",
+  "vanilla": {
+    "score_pct": 90,
+    "pass": 9,
+    "total": 10
+  },
+  "chx": {
+    "score_pct": 100,
+    "pass": 10,
+    "total": 10
+  },
+  "delta_pct": 10,
+  "per_criterion": [
+    {
+      "id": "H1",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "H10",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "H2",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "H3",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "H4",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "H5",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "H6",
+      "vanilla_pass": false,
+      "chx_pass": true
+    },
+    {
+      "id": "H7",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "H8",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "H9",
+      "vanilla_pass": true,
+      "chx_pass": true
+    }
+  ]
+}

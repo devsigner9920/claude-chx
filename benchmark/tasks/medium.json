@@ -1,0 +1,16 @@
+{
+  "id": "medium",
+  "name": "Express REST API + SQLite CRUD + integration test",
+  "prompt": "Build a Node.js REST API for a 'notes' resource. Requirements: (1) package.json with express and better-sqlite3 as dependencies, vitest as devDependency. (2) src/db.js that creates/opens a SQLite database file (notes.db) with a 'notes' table (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, body TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP). (3) src/app.js exporting an Express app with routes: GET /notes (list all), POST /notes (create, body: {title, body}), GET /notes/:id (get one, 404 if missing), DELETE /notes/:id (delete, 204 on success, 404 if missing). (4) src/server.js that starts the app on PORT env or 3456. (5) test/notes.test.js with at least 6 vitest integration tests covering: list empty, create, get by id, get 404, delete, delete 404. Use a fresh in-memory or temp db for tests. Success criteria: npm install exits 0, npm test exits 0 with 6+ tests passed, node src/server.js starts and curl http://localhost:3456/notes returns JSON array, no TODO/stub functions.",
+  "success_criteria": [
+    { "id": "M1", "check": "test -f package.json", "description": "package.json exists" },
+    { "id": "M2", "check": "test -f src/db.js && test -f src/app.js && test -f src/server.js", "description": "source files exist" },
+    { "id": "M3", "check": "test -f test/notes.test.js", "description": "test file exists" },
+    { "id": "M4", "check": "npm install --loglevel=error 2>&1; test $? -eq 0", "description": "npm install exits 0" },
+    { "id": "M5", "check": "npx vitest run --reporter=verbose 2>&1 | grep -cE 'PASS|✓' | awk '{exit ($1 >= 6 ? 0 : 1)}'", "description": "6+ tests pass" },
+    { "id": "M6", "check": "npx vitest run 2>&1; test $? -eq 0", "description": "vitest exit 0" },
+    { "id": "M7", "check": "timeout 5 node src/server.js & PID=$!; sleep 2; RESULT=$(curl -s http://localhost:3456/notes); kill $PID 2>/dev/null; echo $RESULT | python3 -c 'import json,sys; json.load(sys.stdin); print(\"ok\")'", "description": "server starts, GET /notes returns JSON" },
+    { "id": "M8", "check": "! grep -rqiE 'TODO|FIXME|stub' src/", "description": "no TODOs/stubs in src/" }
+  ],
+  "timeout_seconds": 300
+}

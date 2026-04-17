@@ -1,0 +1,87 @@
+{
+  "task_id": "easy",
+  "task_name": "Python CLI Calculator + pytest",
+  "target_dir": "/tmp/chx-bench-easy-chx-1776410236246",
+  "evaluated_at": "2026-04-17T07:21:14.648Z",
+  "total": 7,
+  "pass": 5,
+  "fail": 2,
+  "score_pct": 71,
+  "results": [
+    {
+      "id": "E1",
+      "description": "calc.py exists",
+      "check": "test -f calc.py",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    },
+    {
+      "id": "E2",
+      "description": "test_calc.py exists",
+      "check": "test -f test_calc.py",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "E3",
+      "description": "calc.py 3 + 4 = 7",
+      "check": "python3 calc.py 3 + 4 | grep -q 7",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 19
+    },
+    {
+      "id": "E4",
+      "description": "calc.py 10 / 2 = 5",
+      "check": "python3 calc.py 10 / 2 | grep -q 5",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 16
+    },
+    {
+      "id": "E5",
+      "description": "pytest 5+ passed",
+      "check": "python3 -m pytest test_calc.py -q 2>&1 | grep -qE '[5-9][0-9]* passed|[5-9] passed'",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 17
+    },
+    {
+      "id": "E6",
+      "description": "pytest exit 0",
+      "check": "python3 -m pytest test_calc.py -q; test $? -eq 0",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "/opt/homebrew/opt/python@3.13/bin/python3.13: No module named pytest\n",
+      "elapsed_ms": 15
+    },
+    {
+      "id": "E7",
+      "description": "no TODOs/stubs in calc.py",
+      "check": "! grep -qiE 'TODO|FIXME|pass$|stub' calc.py",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    }
+  ],
+  "mode": "chx",
+  "run_exit_code": 143,
+  "run_elapsed_ms": 238277,
+  "workspace": "/tmp/chx-bench-easy-chx-1776410236246",
+  "stdout_tail": ""
+}

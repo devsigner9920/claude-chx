@@ -1,0 +1,117 @@
+{
+  "task_id": "hard",
+  "task_name": "Monorepo scaffold: 3 packages + cross-package tests",
+  "target_dir": "/tmp/chx-bench-hard-vanilla-1776411037897",
+  "evaluated_at": "2026-04-17T07:32:46.966Z",
+  "total": 10,
+  "pass": 9,
+  "fail": 1,
+  "score_pct": 90,
+  "results": [
+    {
+      "id": "H1",
+      "description": "workspace root exists",
+      "check": "test -f pnpm-workspace.yaml && test -f package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "H2",
+      "description": "3 packages exist",
+      "check": "test -d packages/core && test -d packages/logger && test -d packages/cli",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "H3",
+      "description": "pnpm install exits 0",
+      "check": "pnpm install 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: all 4 workspace projects\nLockfile is up to date, resolution step is skipped\nAlready up to date\n\n╭ Warning ─────────────────────────────────────────────────────────────────────╮\n│                                                                              │\n│   Ignored build scripts: esbuild@0.21.5, esbuild@0.27.7.                     │\n│   Run \"pnpm approve-builds\" to pick which dependencies should be allowed     │\n│   to run scripts.                                                      ",
+      "stderr_head": "",
+      "elapsed_ms": 225
+    },
+    {
+      "id": "H4",
+      "description": "pnpm -r build exits 0",
+      "check": "pnpm -r build 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: 3 of 4 workspace projects\npackages/core build$ tsup src/index.ts --format esm --dts --clean\npackages/core build: CLI Building entry: src/index.ts\npackages/core build: CLI Using tsconfig: tsconfig.json\npackages/core build: CLI tsup v8.5.1\npackages/core build: CLI Target: es2022\npackages/core build: CLI Cleaning output folder\npackages/core build: ESM Build start\npackages/core build: ESM dist/index.js 837.00 B\npackages/core build: ESM ⚡️ Build success in 8ms\npackages/core build: DTS Build st",
+      "stderr_head": "",
+      "elapsed_ms": 2291
+    },
+    {
+      "id": "H5",
+      "description": "pnpm -r test exits 0",
+      "check": "pnpm -r test 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: 3 of 4 workspace projects\npackages/core test$ vitest run\npackages/core test:  RUN  v2.1.9 /private/tmp/chx-bench-hard-vanilla-1776411037897/packages/core\npackages/core test:  ✓ test/core.test.ts (10 tests) 4ms\npackages/core test:  Test Files  1 passed (1)\npackages/core test:       Tests  10 passed (10)\npackages/core test:    Start at  16:32:44\npackages/core test:    Duration  180ms (transform 15ms, setup 0ms, collect 13ms, tests 4ms, environment 0ms, prepare 30ms)\npackages/core test: Done",
+      "stderr_head": "",
+      "elapsed_ms": 1794
+    },
+    {
+      "id": "H6",
+      "description": "10+ total tests pass",
+      "check": "pnpm -r test 2>&1 | grep -coE 'passed|✓|PASS' | awk '{s+=$1} END{exit (s >= 10 ? 0 : 1)}'",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1079
+    },
+    {
+      "id": "H7",
+      "description": "cli build output exists",
+      "check": "test -f packages/cli/dist/cli.js || test -f packages/cli/dist/index.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "H8",
+      "description": "cli runs successfully on valid JSON",
+      "check": "echo '{\"ok\":true}' > /tmp/bench-test.json && node packages/cli/dist/cli.js /tmp/bench-test.json 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "[cli] info: parsed /tmp/bench-test.json: {\"ok\":true}\n",
+      "stderr_head": "",
+      "elapsed_ms": 25
+    },
+    {
+      "id": "H9",
+      "description": "workspace:* protocol used",
+      "check": "grep -rq 'workspace:\\*\\|workspace:^' packages/*/package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    },
+    {
+      "id": "H10",
+      "description": "no TODOs/stubs",
+      "check": "! grep -rqiE 'TODO|FIXME|stub' packages/*/src/",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    }
+  ],
+  "mode": "vanilla",
+  "run_exit_code": 0,
+  "run_elapsed_ms": 123599,
+  "workspace": "/tmp/chx-bench-hard-vanilla-1776411037897",
+  "stdout_tail": "모든 성공 기준이 충족되었습니다.\n\n## 요약\n\npnpm 모노레포를 구성하여 3개 패키지를 생성했습니다.\n\n**구조**\n- 루트: `pnpm-workspace.yaml` (packages/*), `package.json` (build/test/lint 스크립트), `tsconfig.base.json`\n- `packages/core` — `createId()` (nanoid 스타일, crypto.getRandomValues 사용), `Result<T>` 판별 유니온, `parseJson()`. 테스트 10개.\n- `packages/logger` — `@monorepo/core`에 workspace:* 의존. `createLogger(name)`가 `[name] level: message` 포맷으로 info/warn/error 출력. 테스트 4개.\n- `packages/cli` — core+logger에 workspace:* 의존. `bin/cli.js`가 argv의 JSON 경로를 읽어 파싱/로그/종료코드 처리. 통합 테스트 4개.\n\n**검증 결과**\n- `pnpm install` → exit 0\n- `pnpm -r build` → exit 0 (tsup으로 ESM + .d.ts 생성)\n- `pnpm -r test` → 총 18개 테스트 통과 (10+ 요구)\n- `packages/cli/dist/cli.js` 존재하며 실행 확인: valid JSON → exit 0 / 누락·malformed → exit 1\n- 크로스 패키지 import 정상 (cli가 core·logger를, logger가 core를 사용)\n"
+}

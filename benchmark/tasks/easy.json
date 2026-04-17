@@ -1,0 +1,15 @@
+{
+  "id": "easy",
+  "name": "Python CLI Calculator + pytest",
+  "prompt": "Create a Python CLI calculator app. Requirements: (1) calc.py with functions add, subtract, multiply, divide that take two numbers and return the result. Division by zero should raise ValueError. (2) A __main__ block that reads two numbers and an operator from sys.argv and prints the result. (3) test_calc.py with at least 5 pytest test cases covering all four operations plus a division-by-zero test. Success criteria: python3 calc.py 3 + 4 prints 7, python3 -m pytest -q exits 0 with 5+ tests passed, no TODO or stub functions.",
+  "success_criteria": [
+    { "id": "E1", "check": "test -f calc.py", "description": "calc.py exists" },
+    { "id": "E2", "check": "test -f test_calc.py", "description": "test_calc.py exists" },
+    { "id": "E3", "check": "python3 calc.py 3 + 4 | grep -q 7", "description": "calc.py 3 + 4 = 7" },
+    { "id": "E4", "check": "python3 calc.py 10 / 2 | grep -q 5", "description": "calc.py 10 / 2 = 5" },
+    { "id": "E5", "check": "python3 -m pytest test_calc.py -q 2>&1 | grep -qE '[5-9][0-9]* passed|[5-9] passed'", "description": "pytest 5+ passed" },
+    { "id": "E6", "check": "python3 -m pytest test_calc.py -q; test $? -eq 0", "description": "pytest exit 0" },
+    { "id": "E7", "check": "! grep -qiE 'TODO|FIXME|pass$|stub' calc.py", "description": "no TODOs/stubs in calc.py" }
+  ],
+  "timeout_seconds": 120
+}

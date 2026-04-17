@@ -1,0 +1,117 @@
+{
+  "task_id": "hard",
+  "task_name": "Monorepo scaffold: 3 packages + cross-package tests",
+  "target_dir": "/tmp/chx-bench-hard-chx-1776411166992",
+  "evaluated_at": "2026-04-17T07:42:30.645Z",
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "score_pct": 100,
+  "results": [
+    {
+      "id": "H1",
+      "description": "workspace root exists",
+      "check": "test -f pnpm-workspace.yaml && test -f package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "H2",
+      "description": "3 packages exist",
+      "check": "test -d packages/core && test -d packages/logger && test -d packages/cli",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "H3",
+      "description": "pnpm install exits 0",
+      "check": "pnpm install 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: all 4 workspace projects\nLockfile is up to date, resolution step is skipped\nAlready up to date\n\n╭ Warning ─────────────────────────────────────────────────────────────────────╮\n│                                                                              │\n│   Ignored build scripts: esbuild@0.27.7.                                     │\n│   Run \"pnpm approve-builds\" to pick which dependencies should be allowed     │\n│   to run scripts.                                                      ",
+      "stderr_head": "",
+      "elapsed_ms": 218
+    },
+    {
+      "id": "H4",
+      "description": "pnpm -r build exits 0",
+      "check": "pnpm -r build 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: 3 of 4 workspace projects\npackages/core build$ tsup\npackages/core build: CLI Building entry: src/index.ts\npackages/core build: CLI Using tsconfig: tsconfig.json\npackages/core build: CLI tsup v8.5.1\npackages/core build: CLI Using tsup config: /private/tmp/chx-bench-hard-chx-1776411166992/packages/core/tsup.config.ts\npackages/core build: CLI Target: node20\npackages/core build: CLI Cleaning output folder\npackages/core build: ESM Build start\npackages/core build: ESM dist/index.js 572.00 B\npac",
+      "stderr_head": "",
+      "elapsed_ms": 2178
+    },
+    {
+      "id": "H5",
+      "description": "pnpm -r test exits 0",
+      "check": "pnpm -r test 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "Scope: 3 of 4 workspace projects\npackages/core test$ vitest run\npackages/core test:  RUN  v3.2.4 /private/tmp/chx-bench-hard-chx-1776411166992/packages/core\npackages/core test:  ✓ test/id.test.ts (4 tests) 2ms\npackages/core test:  ✓ test/result.test.ts (3 tests) 1ms\npackages/core test:  ✓ test/parseJson.test.ts (3 tests) 2ms\npackages/core test:  Test Files  3 passed (3)\npackages/core test:       Tests  10 passed (10)\npackages/core test:    Start at  16:42:27\npackages/core test:    Duration  175m",
+      "stderr_head": "",
+      "elapsed_ms": 1791
+    },
+    {
+      "id": "H6",
+      "description": "10+ total tests pass",
+      "check": "pnpm -r test 2>&1 | grep -coE 'passed|✓|PASS' | awk '{s+=$1} END{exit (s >= 10 ? 0 : 1)}'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1325
+    },
+    {
+      "id": "H7",
+      "description": "cli build output exists",
+      "check": "test -f packages/cli/dist/cli.js || test -f packages/cli/dist/index.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "H8",
+      "description": "cli runs successfully on valid JSON",
+      "check": "echo '{\"ok\":true}' > /tmp/bench-test.json && node packages/cli/dist/cli.js /tmp/bench-test.json 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "[cli] info: parsed ok\n",
+      "stderr_head": "",
+      "elapsed_ms": 25
+    },
+    {
+      "id": "H9",
+      "description": "workspace:* protocol used",
+      "check": "grep -rq 'workspace:\\*\\|workspace:^' packages/*/package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    },
+    {
+      "id": "H10",
+      "description": "no TODOs/stubs",
+      "check": "! grep -rqiE 'TODO|FIXME|stub' packages/*/src/",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 3
+    }
+  ],
+  "mode": "chx",
+  "run_exit_code": 0,
+  "run_elapsed_ms": 578063,
+  "workspace": "/tmp/chx-bench-hard-chx-1776411166992",
+  "stdout_tail": "모든 작업이 완료되었습니다.\n\n## 완료 보고 (루트 task_xeLSN1Mp)\n\n**Status: COMPLETED — verifier overall=pass (12/12)**\n\n### 산출물\npnpm TypeScript 모노레포가 `/tmp/chx-bench-hard-chx-1776411166992`에 완성되었습니다:\n\n- `pnpm-workspace.yaml` + 루트 `package.json`(build/test/lint) + `tsconfig.base.json` + `pnpm-lock.yaml`\n- `packages/core` (`@monorepo/core`) — `createId`(nanoid, 21자 URL-safe), `Result<T, Error>` 판별 유니온 + `ok`/`err`, `parseJson`\n- `packages/logger` (`@monorepo/logger`) — `createLogger(name)`, 포맷 `` `[${name}] ${level}: ${message}\\n` ``, info/warn→stdout, error→stderr, `workspace:*` core 의존\n- `packages/cli` (`@monorepo/cli`) — bin `monorepo-cli`, shebang, argv JSON 읽어 parseJson → 성공 시 `[cli] info: parsed ok`(exit 0), 실패 시 `[cli] error: parse failed: ...`(exit 1). core+logger 모두 `workspace:*`\n- 빌드는 **tsup** (ESM + d.ts), 테스트는 **vitest**\n\n### 검증 결과\n- `pnpm install`, `pnpm -r build`, `pnpm -r test` 모두 exit 0\n- dist 산출물 3종 모두 생성: `core/dist/index.js`, `logger/dist/index.js`, `cli/dist/cli.js`\n- 테스트 **21개** 통과 (core 10 + logger 4 + cli 7) — 요건 10+ 충족\n- valid.json → exit 0, `[cli] info: parsed ok`\n- invalid.json → exit 1, stderr `[cli] error: parse failed: ...`\n- `packages/*/src`에 TODO/FIXME/stub **0건**\n- logger dist 동적 import 스모크 통과 (`[t] info: x`)\n\n상세 로그: `.claude-harness/state/artifacts/root/verification.json`\n세션 요약: `.claude-harness/state/session-summary.md`\n\n수정/재시도 사이클 없이 1차 구현으로 그린 달성, 독립 verifier 재실행도 전 기준 PASS.\n"
+}

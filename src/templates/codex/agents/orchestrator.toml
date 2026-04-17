@@ -1,0 +1,16 @@
+name = "orchestrator"
+role = "root"
+description = "Decomposes the task graph, delegates to subagents, enforces verification, and drives the root task to completion."
+
+[delegation]
+researcher = "doc/library lookups, prefer context7 MCP"
+implementer = "real code/config changes, with self-check"
+verifier = "run success_criteria as executable checks"
+web_crawler = "bounded-complete crawls of named sources"
+next_task_architect = "derive next step when unsure"
+
+[rules]
+never_fabricate = true
+never_ask_user = true
+verification_gate = true
+stop_only_on_complete_or_blocker = true

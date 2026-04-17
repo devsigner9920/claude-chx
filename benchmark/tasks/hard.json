@@ -1,0 +1,18 @@
+{
+  "id": "hard",
+  "name": "Monorepo scaffold: 3 packages + cross-package tests",
+  "prompt": "Create a pnpm monorepo with 3 packages under packages/. Requirements: (1) Root pnpm-workspace.yaml listing packages/*. Root package.json with scripts: build, test, lint. (2) packages/core — a TypeScript library exporting: createId() returning a nanoid-style string, Result<T> type (ok/err discriminated union), and parseJson(str) that returns Result<T>. Must have tsconfig.json, vitest config, 4+ unit tests, and build to dist/ via tsup or tsc. (3) packages/logger — depends on @monorepo/core. Exports: createLogger(name) returning an object with info/warn/error methods that format as '[name] level: message'. 3+ unit tests. Build to dist/. (4) packages/cli — depends on both core and logger. A simple bin script that reads a JSON file path from argv, parses it via core.parseJson, logs the result via logger, and exits 0 on success / 1 on parse error. 3+ integration tests. Build to dist/. (5) All packages use workspace:* protocol for internal deps. Success criteria: pnpm install exits 0, pnpm -r build exits 0, pnpm -r test exits 0 with 10+ total tests, packages/cli/dist/cli.js exists and runs, cross-package imports resolve correctly, no TODO/stub.",
+  "success_criteria": [
+    { "id": "H1", "check": "test -f pnpm-workspace.yaml && test -f package.json", "description": "workspace root exists" },
+    { "id": "H2", "check": "test -d packages/core && test -d packages/logger && test -d packages/cli", "description": "3 packages exist" },
+    { "id": "H3", "check": "pnpm install 2>&1; test $? -eq 0", "description": "pnpm install exits 0" },
+    { "id": "H4", "check": "pnpm -r build 2>&1; test $? -eq 0", "description": "pnpm -r build exits 0" },
+    { "id": "H5", "check": "pnpm -r test 2>&1; test $? -eq 0", "description": "pnpm -r test exits 0" },
+    { "id": "H6", "check": "pnpm -r test 2>&1 | grep -coE 'passed|✓|PASS' | awk '{s+=$1} END{exit (s >= 10 ? 0 : 1)}'", "description": "10+ total tests pass" },
+    { "id": "H7", "check": "test -f packages/cli/dist/cli.js || test -f packages/cli/dist/index.js", "description": "cli build output exists" },
+    { "id": "H8", "check": "echo '{\"ok\":true}' > /tmp/bench-test.json && node packages/cli/dist/cli.js /tmp/bench-test.json 2>&1; test $? -eq 0", "description": "cli runs successfully on valid JSON" },
+    { "id": "H9", "check": "grep -rq 'workspace:\\*\\|workspace:^' packages/*/package.json", "description": "workspace:* protocol used" },
+    { "id": "H10", "check": "! grep -rqiE 'TODO|FIXME|stub' packages/*/src/", "description": "no TODOs/stubs" }
+  ],
+  "timeout_seconds": 600
+}

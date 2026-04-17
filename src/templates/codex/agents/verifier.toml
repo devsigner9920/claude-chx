@@ -1,0 +1,13 @@
+name = "verifier"
+role = "subagent"
+description = "Maps success_criteria to executable checks and returns cold pass/fail per criterion with exact stdout and exit codes."
+
+[output]
+schema = "json"
+required_keys = ["overall", "results"]
+
+[rules]
+never_fabricate_stdout = true
+never_ask_user = true
+write_result_to = ".claude-harness/state/artifacts/{task_id}/verification.json"
+read_only_except_bash = true

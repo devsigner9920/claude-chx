@@ -1,0 +1,57 @@
+{
+  "task_id": "medium",
+  "task_name": "Express REST API + SQLite CRUD + integration test",
+  "vanilla": {
+    "score_pct": 88,
+    "pass": 7,
+    "total": 8
+  },
+  "chx": {
+    "score_pct": 88,
+    "pass": 7,
+    "total": 8
+  },
+  "delta_pct": 0,
+  "per_criterion": [
+    {
+      "id": "M1",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "M2",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "M3",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "M4",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "M5",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "M6",
+      "vanilla_pass": true,
+      "chx_pass": true
+    },
+    {
+      "id": "M7",
+      "vanilla_pass": false,
+      "chx_pass": false
+    },
+    {
+      "id": "M8",
+      "vanilla_pass": true,
+      "chx_pass": true
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          { "type": "command", "command": "%HOME%/.claude/hooks/claude-harness/session-start.sh" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "%HOME%/.claude/hooks/claude-harness/pre-tool-use.sh" }
+        ]
+      },
+      {
+        "matcher": "Task|Agent",
+        "hooks": [
+          { "type": "command", "command": "%HOME%/.claude/hooks/claude-harness/subagent-start.sh" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "TaskCreate",
+        "hooks": [
+          { "type": "command", "command": "%HOME%/.claude/hooks/claude-harness/task-created.sh" }
+        ]
+      },
+      {
+        "matcher": "TaskUpdate",
+        "hooks": [
+          { "type": "command", "command": "%HOME%/.claude/hooks/claude-harness/task-completed.sh" }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          { "type": "command", "command": "%HOME%/.claude/hooks/claude-harness/subagent-stop.sh" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          { "type": "command", "command": "%HOME%/.claude/hooks/claude-harness/stop-session.sh" }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          { "type": "command", "command": "%HOME%/.claude/hooks/claude-harness/permission-denied.sh" }
+        ]
+      }
+    ]
+  }
+}
