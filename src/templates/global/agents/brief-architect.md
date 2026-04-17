@@ -111,7 +111,10 @@ Write a single JSON file to `output_file`:
       "axis": "goal|constraint|world|execution|evaluation",
       "unit": "short title",
       "description": "what this unit covers",
-      "coupled_with": ["other unit titles this is entangled with, if any"]
+      "coupled_with": ["other unit titles this is entangled with, if any"],
+      "depends_on": ["unit titles that must complete before this one starts — explicit DAG edges for parallel dispatch"],
+      "complexity": "low|high — low = single file, grep, config tweak; high = multi-file, architecture, cross-package",
+      "suggested_agent": "researcher|implementer|verifier|web-crawler"
     }
   ],
   "completion_condition": "single sentence: under what exact condition should the orchestrator stop the loop and declare success — must reference verifier + success_criteria",
