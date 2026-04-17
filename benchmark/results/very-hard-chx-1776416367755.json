@@ -1,0 +1,167 @@
+{
+  "task_id": "very-hard",
+  "task_name": "Full-stack task manager: Express API + SQLite + HTML frontend + auth + 15 tests",
+  "target_dir": "/tmp/chx-bench-very-hard-chx-1776416367755",
+  "evaluated_at": "2026-04-17T09:12:12.722Z",
+  "total": 15,
+  "pass": 9,
+  "fail": 6,
+  "score_pct": 60,
+  "results": [
+    {
+      "id": "VH1",
+      "description": "package.json exists",
+      "check": "test -f package.json",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "VH2",
+      "description": "server source files exist",
+      "check": "test -f src/server/db.js && test -f src/server/auth.js && test -f src/server/app.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "VH3",
+      "description": "route files exist",
+      "check": "test -f src/server/routes/auth.js && test -f src/server/routes/tasks.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 2
+    },
+    {
+      "id": "VH4",
+      "description": "frontend HTML exists",
+      "check": "test -f src/client/index.html",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "VH5",
+      "description": "all 3 test files exist",
+      "check": "test -f test/auth.test.js && test -f test/tasks.test.js && test -f test/integration.test.js",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1
+    },
+    {
+      "id": "VH6",
+      "description": "npm install exits 0",
+      "check": "npm install --loglevel=error 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "\nup to date, audited 187 packages in 516ms\n\n40 packages are looking for funding\n  run `npm fund` for details\n\n5 moderate severity vulnerabilities\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n",
+      "stderr_head": "",
+      "elapsed_ms": 566
+    },
+    {
+      "id": "VH7",
+      "description": "vitest exits 0",
+      "check": "npx vitest run 2>&1; test $? -eq 0",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "\n RUN  v2.1.9 /private/tmp/chx-bench-very-hard-chx-1776416367755\n\n ✓ test/integration.test.js (3 tests) 199ms\n ✓ test/auth.test.js (9 tests) 407ms\n ✓ test/tasks.test.js (10 tests) 1061ms\n\n Test Files  3 passed (3)\n      Tests  22 passed (22)\n   Start at  18:11:59\n   Duration  1.28s (transform 25ms, setup 0ms, collect 196ms, tests 1.67s, environment 0ms, prepare 102ms)\n\n",
+      "stderr_head": "",
+      "elapsed_ms": 1535
+    },
+    {
+      "id": "VH8",
+      "description": "15+ tests pass",
+      "check": "npx vitest run --reporter=verbose 2>&1 | grep -cE '✓|PASS|passed' | awk '{exit ($1 >= 15 ? 0 : 1)}'",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 1565
+    },
+    {
+      "id": "VH9",
+      "description": "register returns 201",
+      "check": "timeout 8 node src/server/index.js & PID=$!; sleep 2; R=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3456/api/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"benchuser\",\"password\":\"bench123\"}'); kill $PID 2>/dev/null; test \"$R\" = '201'",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "/bin/bash: timeout: command not found\n",
+      "elapsed_ms": 2032
+    },
+    {
+      "id": "VH10",
+      "description": "login returns token",
+      "check": "timeout 8 node src/server/index.js & PID=$!; sleep 2; curl -s -X POST http://localhost:3456/api/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"logintest\",\"password\":\"pass123\"}' >/dev/null; TOKEN=$(curl -s -X POST http://localhost:3456/api/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"logintest\",\"password\":\"pass123\"}' | python3 -c 'import json,sys; print(json.load(sys.stdin).get(\"token\",\"\"))'); kill $PID 2>/dev/null; test -n \"$TOKEN\"",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "/bin/bash: timeout: command not found\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import json,sys; print(json.load(sys.stdin).get(\"token\",\"\"))\n                           ~~~~~~~~~^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.9_1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/__init__.py\", line 293, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n       ",
+      "elapsed_ms": 2067
+    },
+    {
+      "id": "VH11",
+      "description": "create task with auth returns 201",
+      "check": "timeout 8 node src/server/index.js & PID=$!; sleep 2; curl -s -X POST http://localhost:3456/api/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"taskuser\",\"password\":\"pass123\"}' >/dev/null; TOKEN=$(curl -s -X POST http://localhost:3456/api/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"taskuser\",\"password\":\"pass123\"}' | python3 -c 'import json,sys; print(json.load(sys.stdin).get(\"token\",\"\"))'); R=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3456/api/tasks -H \"Content-Type: application/json\" -H \"Authorization: Bearer $TOKEN\" -d '{\"title\":\"bench task\"}'); kill $PID 2>/dev/null; test \"$R\" = '201'",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "/bin/bash: timeout: command not found\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import json,sys; print(json.load(sys.stdin).get(\"token\",\"\"))\n                           ~~~~~~~~~^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.9_1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/__init__.py\", line 293, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n       ",
+      "elapsed_ms": 2074
+    },
+    {
+      "id": "VH12",
+      "description": "GET /api/tasks returns array with task",
+      "check": "timeout 8 node src/server/index.js & PID=$!; sleep 2; curl -s -X POST http://localhost:3456/api/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"listuser\",\"password\":\"pass123\"}' >/dev/null; TOKEN=$(curl -s -X POST http://localhost:3456/api/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"listuser\",\"password\":\"pass123\"}' | python3 -c 'import json,sys; print(json.load(sys.stdin).get(\"token\",\"\"))'); curl -s -X POST http://localhost:3456/api/tasks -H 'Content-Type: application/json' -H \"Authorization: Bearer $TOKEN\" -d '{\"title\":\"list test\"}' >/dev/null; BODY=$(curl -s http://localhost:3456/api/tasks -H \"Authorization: Bearer $TOKEN\"); kill $PID 2>/dev/null; echo \"$BODY\" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d,list) and len(d)>=1'",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "/bin/bash: timeout: command not found\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import json,sys; print(json.load(sys.stdin).get(\"token\",\"\"))\n                           ~~~~~~~~~^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.9_1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/__init__.py\", line 293, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n       ",
+      "elapsed_ms": 2102
+    },
+    {
+      "id": "VH13",
+      "description": "GET / serves HTML frontend",
+      "check": "timeout 5 node src/server/index.js & PID=$!; sleep 2; BODY=$(curl -s http://localhost:3456/); kill $PID 2>/dev/null; echo \"$BODY\" | grep -q '<html'",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "/bin/bash: timeout: command not found\n",
+      "elapsed_ms": 2034
+    },
+    {
+      "id": "VH14",
+      "description": "frontend uses fetch()",
+      "check": "grep -q 'fetch' src/client/index.html",
+      "pass": true,
+      "exit_code": 0,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 4
+    },
+    {
+      "id": "VH15",
+      "description": "no TODOs/stubs in src/",
+      "check": "! grep -rqiE 'TODO|FIXME|stub|placeholder' src/",
+      "pass": false,
+      "exit_code": 1,
+      "stdout_head": "",
+      "stderr_head": "",
+      "elapsed_ms": 6
+    }
+  ],
+  "mode": "chx",
+  "run_exit_code": 143,
+  "run_elapsed_ms": 750927,
+  "workspace": "/tmp/chx-bench-very-hard-chx-1776416367755",
+  "stdout_tail": ""
+}

@@ -9,7 +9,7 @@
     { "id": "M4", "check": "npm install --loglevel=error 2>&1; test $? -eq 0", "description": "npm install exits 0" },
     { "id": "M5", "check": "npx vitest run --reporter=verbose 2>&1 | grep -cE 'PASS|✓' | awk '{exit ($1 >= 6 ? 0 : 1)}'", "description": "6+ tests pass" },
     { "id": "M6", "check": "npx vitest run 2>&1; test $? -eq 0", "description": "vitest exit 0" },
-    { "id": "M7", "check": "timeout 5 node src/server.js & PID=$!; sleep 2; RESULT=$(curl -s http://localhost:3456/notes); kill $PID 2>/dev/null; echo $RESULT | python3 -c 'import json,sys; json.load(sys.stdin); print(\"ok\")'", "description": "server starts, GET /notes returns JSON" },
+    { "id": "M7", "check": "gtimeout 5 node src/server.js & PID=$!; sleep 2; RESULT=$(curl -s http://localhost:3456/notes); kill $PID 2>/dev/null; echo $RESULT | python3 -c 'import json,sys; json.load(sys.stdin); print(\"ok\")'", "description": "server starts, GET /notes returns JSON" },
     { "id": "M8", "check": "! grep -rqiE 'TODO|FIXME|stub' src/", "description": "no TODOs/stubs in src/" }
   ],
   "timeout_seconds": 300
