@@ -10,6 +10,7 @@ import { appendActivity } from '../core/activity.mjs';
 import { upsertNode } from '../core/graph.mjs';
 import { resolveProfile, profileToPermissionMode } from '../core/profile.mjs';
 import { kickoffArgs, runClaudeBackground, resolveClaudeBin, DEFAULT_ORCHESTRATOR_TOOLS } from '../core/claudeCli.mjs';
+import { classifyTask, formatClassification } from '../core/taskClassifier.mjs';
 import { monitorCommand } from './monitor.mjs';
 
 const QUESTIONS = [
@@ -133,9 +134,41 @@ async function runBriefArchitect({ repo, task, answers, briefFile, permissionMod
   return await fs.pathExists(briefFile);
 }
 
-export async function kickoffCommand({ task, profile: requestedProfile, tui = true, remote = false, repo = process.cwd(), budget, dryRun = false, yes = false, inline = false }) {
+export async function kickoffCommand({ task, profile: requestedProfile, tui = true, remote = false, repo = process.cwd(), budget, dryRun = false, yes = false, inline = false, tier: tierOverride = null }) {
   if (!task || !task.trim()) {
     throw new Error('kickoff requires a task description');
+  }
+
+  // ─── Task complexity classification ───
+  const classification = classifyTask(task);
+  const effectiveTier = tierOverride || classification.tier;
+  console.log(chalk.cyan(`• complexity: ${formatClassification(classification)}`));
+  if (tierOverride && tierOverride !== classification.tier) {
+    console.log(chalk.yellow(`  override: ${tierOverride} (classifier suggested ${classification.tier})`));
+  }
+
+  // LIGHT tier: skip all orchestration, run vanilla claude -p directly
+  if (effectiveTier === 'LIGHT' && !inline) {
+    console.log(chalk.cyan('• LIGHT mode — running vanilla claude -p (no orchestration overhead)'));
+    const { profile } = await resolveProfile(requestedProfile);
+    const permissionMode = profileToPermissionMode(profile);
+    const bin = await resolveClaudeBin();
+    const args = ['-p', task, '--permission-mode', permissionMode, '--output-format', 'text', '--verbose', '--add-dir', repo];
+    if (dryRun) {
+      console.log(chalk.gray(`  ${bin} ${args.join(' ')}`));
+      return;
+    }
+    try {
+      const result = await execa(bin, args, {
+        cwd: repo,
+        timeout: 300_000,
+        stdio: ['ignore', 'inherit', 'inherit'],
+        env: { ...process.env },
+      });
+    } catch (err) {
+      console.error(chalk.red(`  vanilla exited with code ${err.exitCode || -1}`));
+    }
+    return;
   }
   const p = repoPaths(repo);
   if (!(await fs.pathExists(p.harnessDir))) {
@@ -205,6 +238,24 @@ export async function kickoffCommand({ task, profile: requestedProfile, tui = tr
     payload: { title: brief.title, session: sessionId },
   });
 
+  const tierLabel = effectiveTier;
+  const tierRules = tierLabel === 'MEDIUM'
+    ? [
+        `Execution tier: MEDIUM — handle everything DIRECTLY in this session.`,
+        `- Do NOT spawn subagents via chx run-agent or Task tool. You are a single powerful session.`,
+        `- Do use TaskCreate/TaskUpdate for state tracking (hooks mirror them).`,
+        `- Implement, test, and verify all in one pass. Run the checks yourself via Bash.`,
+        `- If a test fails, fix it and re-run. Max 2 fix cycles, then report the blocker.`,
+      ]
+    : [
+        `Execution tier: FULL — use the complete orchestration pipeline.`,
+        `- Use TaskCreate/TaskUpdate actively so the hook mirror keeps .claude-harness/state/ task-graph.json current.`,
+        `- For non-trivial work, dispatch subagents via \`chx run-agent\` (Bash tool) for model-routed execution.`,
+        `- Never call AskUserQuestion from inside a subagent. If genuinely blocked, record the blocker in state and halt rather than fabricating data.`,
+        `- Verification: run the real success criteria checks via the verifier subagent (chx run-agent verifier). Do not self-declare success.`,
+        `- Do not stop until the root task's success criteria are satisfied, or a hard blocker is documented.`,
+      ];
+
   const orchestratorPrompt = [
     `# Root task (${rootTaskId})`,
     `Session: ${sessionId}`,
@@ -218,11 +269,7 @@ export async function kickoffCommand({ task, profile: requestedProfile, tui = tr
     '```',
     ``,
     `Runtime rules:`,
-    `- Use TaskCreate/TaskUpdate actively so the hook mirror keeps .claude-harness/state/ task-graph.json current.`,
-    `- For non-trivial work, spawn subagents via the Task tool (researcher, implementer, verifier, web-crawler, next-task-architect).`,
-    `- Never call AskUserQuestion from inside a subagent. If genuinely blocked, record the blocker in state and halt rather than fabricating data.`,
-    `- Verification: run the real success criteria checks via the verifier subagent. Do not self-declare success.`,
-    `- Do not stop until the root task's success criteria are satisfied, or a hard blocker is documented.`,
+    ...tierRules,
   ].join('\n');
 
   const args = kickoffArgs({

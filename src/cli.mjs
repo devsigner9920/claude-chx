@@ -57,6 +57,7 @@ export async function run(argv) {
     .option('--dry-run', 'print the claude command without running it')
     .option('-y, --yes', 'skip the interview even if stdin is a TTY')
     .option('--inline', 'generate brief + root task only; do not spawn a background orchestrator (use from inside an interactive Claude session)')
+    .option('--tier <tier>', 'override auto-classification: LIGHT | MEDIUM | FULL')
     .action(async (task, opts) => {
       await kickoffCommand({ task: task.join(' '), ...opts });
     });
