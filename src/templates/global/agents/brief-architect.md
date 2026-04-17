@@ -60,11 +60,28 @@ Decompose the task along **five axes** (not a flat feature list):
 
 For each axis, identify the units that can be worked on independently vs. those that must be addressed as coupled pairs. Not everything should be decoupled — some things are inherently entangled and should be kept together.
 
+### Step 3b — Multi-Phase Detection (CRITICAL)
+
+Before MECE check, explicitly scan the task for **phases, stages, milestones, or sequential steps**:
+- Does the task say "Phase 1 ... Phase 2 ... Phase 3 ..."?
+- Does it list numbered stages ("1단계 ... 2단계 ...")?
+- Does it reference an architecture doc with multiple sections to implement?
+- Does it describe incremental delivery ("first X, then Y, then Z")?
+
+If YES — the task is **multi-phase**. You MUST:
+1. Create a **separate decomposition unit for EACH phase** (not just the first one).
+2. Create **separate success_criteria for EACH phase** (not just Phase 0-1).
+3. Set `completion_condition` to reference the **FINAL phase**, not the first deliverable.
+4. In the expert_prompt, explicitly list ALL phases and tell the orchestrator: "Do NOT stop after Phase N. The task has M phases total. Continue until all are done."
+
+**The #1 failure mode is: brief only covers Phase 0-1, orchestrator completes those, verifier passes, and the orchestrator terminates — leaving Phases 2-N unimplemented.** This is YOUR responsibility to prevent by ensuring the brief covers the ENTIRE task scope.
+
 ### Step 4 — MECE Check
 
 MECE is a **verification tool**, not a generation principle. After decomposition, check:
 - **Mutually Exclusive**: are any two units doing the same work from different angles? Merge them.
 - **Collectively Exhaustive**: is there a gap where a failure could hide? Add a unit.
+- **Phase coverage**: if multi-phase, every phase must have at least one execution unit AND at least one evaluation unit.
 - Flag any axis that you deliberately left sparse and state why.
 
 ### Step 5 — Compilation (Reassembly → expert_prompt)

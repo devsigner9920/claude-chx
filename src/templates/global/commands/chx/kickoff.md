@@ -46,11 +46,19 @@ You are about to drive a claude-harness orchestration **from inside this interac
 
    Compare with your memory of the last snapshot and give the user a one-liner ("2/4 pending → 3/4 complete"). Do not spam if nothing changed.
 
-6. **Termination contract.**
-   - On success: `TaskUpdate` root to `completed` → `Read` then `Write` `.claude-harness/state/session-summary.md` with a short recap → verify via `Read` that `task-graph.json` shows root `completed` → reply with a Korean summary → stop.
-   - On hard blocker: `TaskUpdate` the blocking node to `paused` with a clear reason, write the reason to `session-summary.md`, reply with the exact blocker, and stop. Never hang silently.
+6. **Phase continuation (CRITICAL).** After verifier returns ALL PASS for the current phase:
+   - Re-read the ORIGINAL task description.
+   - If the task mentions Phase 2, Phase 3, etc. that haven't been done yet: **DO NOT TERMINATE.**
+   - Write an interim summary ("Phase N 완료, Phase N+1 시작"), generate new subtasks, continue the loop.
+   - Only proceed to termination when EVERY phase/stage in the original task is implemented and verified.
+   - Report to user: "Phase N 완료 (X criteria pass). Phase N+1 시작합니다."
 
-7. **Keep the user informed** — short progress updates between tool calls. No silent long stretches.
+7. **Termination contract (only after ALL phases done).**
+   - Final check: list all phases mentioned in the original task. Confirm each is done.
+   - `TaskUpdate` root to `completed` → `Read` then `Write` `session-summary.md` with full recap → verify `task-graph.json` → Korean summary → stop.
+   - On hard blocker: `TaskUpdate` to `paused`, write reason, reply with blocker, stop.
+
+8. **Keep the user informed** — short progress updates between tool calls. No silent long stretches.
 
 ## Notes
 

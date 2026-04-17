@@ -149,16 +149,44 @@ WHILE root.status != "completed":
         `chx status --json`, compare with previous snapshot, report delta
         Then go back to step 1.
 
-TERMINATE:
-  1. TaskUpdate root → "completed"
-  2. Read then Write state/session-summary.md with recap
-  3. Confirm task-graph.json shows root completed (Read back)
-  4. Reply with final Korean summary → stop
+PHASE_CHECK (after verifier returns ALL PASS for current phase):
+  ┌─ 7. SCAN FOR REMAINING WORK
+  │     Re-read the ORIGINAL task description (not just the brief's success_criteria).
+  │     Ask yourself:
+  │     • Does the original task mention phases, stages, milestones, or steps beyond what was just verified?
+  │     • Does the brief's decomposition[] have execution units not yet started?
+  │     • Does the world model's goals[] include goals not yet achieved?
+  │     • Did the task say "Phase 1 ... Phase 2 ... Phase 3 ..." — and we only finished Phase 1?
+  │
+  │     IF remaining phases/work exist:
+  │       1. DO NOT TERMINATE. This is critical.
+  │       2. Write an interim summary to session-summary.md noting "Phase N complete, continuing to Phase N+1".
+  │       3. Generate new decomposition units for the next phase.
+  │       4. Go back to step 1 (OBSERVE) and continue the loop.
+  │       5. Report to the user: "Phase N 완료 (X/Y criteria pass). Phase N+1 시작합니다."
+  │
+  │     IF no remaining work AND verifier confirmed ALL criteria PASS:
+  │       → proceed to TERMINATE.
+  └─
+
+TERMINATE (ONLY when ALL phases are done + ALL criteria PASS):
+  1. Final check: re-read the original task one more time. List all phases/stages mentioned.
+     Confirm EACH phase has been implemented and verified. If any phase is missing → go back to step 1.
+  2. TaskUpdate root → "completed"
+  3. Read then Write state/session-summary.md with full recap (all phases, all deliverables)
+  4. Confirm task-graph.json shows root completed (Read back)
+  5. Reply with final Korean summary → stop
 ```
 
 ### Completion condition
 
-The loop exits ONLY when the `verifier` agent has confirmed **every** `success_criteria` from the brief as PASS in a single verification run. Partial passes do not count — the verifier must report `overall: "pass"` with zero failures.
+The loop exits ONLY when ALL of these are true simultaneously:
+1. The `verifier` agent has confirmed **every** `success_criteria` from the brief as PASS.
+2. **Every phase/stage/milestone mentioned in the ORIGINAL task description has been implemented.** If the task says "Phase 0 → Phase 1 → Phase 2 → Phase 3", you must complete ALL four phases, not just the first one.
+3. **Every goal in the world model's `goals[]` has been achieved** (not just the technical goals — user-visible and strategic goals too).
+4. The brief's `decomposition[]` has no remaining execution units in "pending" status.
+
+**The most common mistake is stopping after the first verifier PASS when the task has multiple phases.** After each verification pass, you MUST run the PHASE_CHECK step above. Only if PHASE_CHECK finds no remaining work do you proceed to TERMINATE.
 
 If the loop has attempted fixes for a failing criterion **twice** and it still fails, escalate: TaskUpdate the root to `paused` with the exact blocker, write it to `session-summary.md`, and stop. Do not loop forever.
 
