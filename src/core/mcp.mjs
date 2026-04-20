@@ -34,6 +34,27 @@ export const CORE_MCPS = [
   },
 ];
 
+export const MOBILE_MCPS = [
+  {
+    name: 'xcodebuild-mcp',
+    transport: 'stdio',
+    command: 'npx',
+    args: ['-y', 'xcodebuildmcp@latest', 'mcp'],
+    env: {},
+    authRequired: false,
+    detect: () => process.platform === 'darwin', // macOS only (Xcode required)
+  },
+  {
+    name: 'maestro-mcp',
+    transport: 'stdio',
+    command: 'npx',
+    args: ['-y', 'paisanos-maestro-mcp@latest'],
+    env: {},
+    authRequired: false,
+    detect: () => true, // works on macOS + Linux
+  },
+];
+
 export const OPTIONAL_MCPS = [
   {
     name: 'brave-search',
