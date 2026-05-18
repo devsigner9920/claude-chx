@@ -34,21 +34,21 @@ On the dev machine:
 
 ```bash
 cd ~/claude-harness
-npm pack                      # → claude-harness-0.2.0.tgz
+npm pack                      # → claude-harness-0.3.0.tgz
 ```
 
-Ship `claude-harness-0.2.0.tgz` to the target machine (scp / usb / slack / email), then:
+Ship `claude-harness-0.3.0.tgz` to the target machine (scp / usb / slack / email), then:
 
 ```bash
-npm install -g ./claude-harness-0.2.0.tgz
+npm install -g ./claude-harness-0.3.0.tgz
 ```
 
 ### C. GitHub (once pushed)
 
 ```bash
-npm install -g github:<owner>/claude-harness
+npm install -g github:devsigner9920/claude-chx
 # or pin:
-npm install -g github:<owner>/claude-harness#v0.2.0
+npm install -g github:devsigner9920/claude-chx#v0.3.0
 ```
 
 ### D. npm registry (after `npm publish --access public`)
@@ -60,14 +60,15 @@ npm install -g claude-harness
 Smoke-test either way:
 
 ```bash
-chx --version                 # 0.2.0
+chx --version                 # 0.3.0
 ```
 
 ## Step 2. Wire global assets (once per machine)
 
 ```bash
 chx install-global            # → ~/.claude/{agents,hooks/claude-harness,commands/chx}
-chx install-mcp               # → claude mcp add for core (context7/fetch/playwright)
+chx install-mcp               # → claude mcp add for core (context7/fetch/playwright) + mobile (xcodebuild-mcp on macOS, maestro-mcp)
+chx model-sync --builtin      # → ~/.claude-harness/models/registry.json (used by `chx run-agent` dynamic routing)
 ```
 
 Optional MCPs (`brave-search`, `tavily`) install only if the corresponding env var is set:
@@ -112,7 +113,7 @@ chx monitor                   # live TUI
 - **C (GitHub)**: `npm install -g github:<owner>/claude-harness` again — picks up the latest tag/commit.
 - **D (npm)**: `npm install -g claude-harness@latest`.
 
-After updating the package, re-run `chx install-global` to sync the new agents / hooks / commands into `~/.claude/`. Repo state under `.claude-harness/` does **not** need to be reset — updates are additive.
+After updating the package, re-run `chx install-global` (sync agents/hooks/commands) and `chx model-sync --builtin` (refresh the bundled model registry) so global assets match the new version. Repo state under `.claude-harness/` does **not** need to be reset — updates are additive.
 
 ## Uninstall
 
